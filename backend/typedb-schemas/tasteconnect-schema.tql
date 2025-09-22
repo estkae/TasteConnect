@@ -1,0 +1,607 @@
+define
+
+# =================
+# CORE ENTITIES
+# =================
+
+# Person entity - represents users (guests, chefs, staff)
+person sub entity,
+    owns person-id @key,
+    owns email @unique,
+    owns phone-number,
+    owns first-name,
+    owns last-name,
+    owns date-of-birth,
+    owns nationality,
+    owns preferred-language,
+    owns dietary-restrictions,
+    owns allergens,
+    owns taste-profile,
+    owns loyalty-points,
+    owns privacy-settings,
+    owns created-at,
+    owns updated-at,
+    plays dining:guest,
+    plays preference:holder,
+    plays recommendation:recipient,
+    plays employment:employee,
+    plays review:author,
+    plays reservation:booker,
+    plays payment:payer,
+    plays friendship:friend,
+    plays follow:follower,
+    plays follow:followed;
+
+# Restaurant entity - represents dining establishments
+restaurant sub entity,
+    owns restaurant-id @key,
+    owns name,
+    owns description,
+    owns cuisine-type,
+    owns price-range,
+    owns address,
+    owns postal-code,
+    owns city,
+    owns canton,
+    owns country,
+    owns phone-number,
+    owns email,
+    owns website,
+    owns opening-hours,
+    owns seating-capacity,
+    owns features,
+    owns payment-methods,
+    owns pos-system-type,
+    owns sustainability-rating,
+    owns michelin-stars,
+    owns gault-millau-points,
+    owns tripadvisor-rating,
+    owns google-rating,
+    owns created-at,
+    owns updated-at,
+    plays dining:venue,
+    plays employment:employer,
+    plays menu-offering:provider,
+    plays reservation:host,
+    plays review:subject,
+    plays location-proximity:location;
+
+# Dish entity - represents food items
+dish sub entity,
+    owns dish-id @key,
+    owns name,
+    owns description,
+    owns cuisine-type,
+    owns course-type,
+    owns preparation-time,
+    owns cooking-method,
+    owns difficulty-level,
+    owns calories,
+    owns ingredients,
+    owns allergens,
+    owns dietary-tags,
+    owns seasonality,
+    owns nutritional-info,
+    owns price,
+    owns availability-status,
+    owns chef-signature,
+    owns created-at,
+    owns updated-at,
+    plays menu-offering:item,
+    plays preference:subject,
+    plays recommendation:item,
+    plays review:subject,
+    plays preparation:result,
+    plays ingredient-composition:whole;
+
+# Chef entity - specialized person for culinary professionals
+chef sub person,
+    owns chef-license,
+    owns specialization,
+    owns experience-years,
+    owns culinary-awards,
+    owns signature-techniques,
+    owns training-background,
+    plays preparation:preparer,
+    plays mentorship:mentor,
+    plays mentorship:apprentice;
+
+# Ingredient entity - represents food components
+ingredient sub entity,
+    owns ingredient-id @key,
+    owns name,
+    owns category,
+    owns origin,
+    owns season,
+    owns allergen-type,
+    owns nutritional-value,
+    owns sustainability-score,
+    owns local-availability,
+    owns swiss-origin,
+    plays ingredient-composition:component,
+    plays supplier-sourcing:product;
+
+# Supplier entity - represents ingredient suppliers
+supplier sub entity,
+    owns supplier-id @key,
+    owns name,
+    owns type,
+    owns region,
+    owns sustainability-certification,
+    owns organic-certified,
+    owns swiss-certified,
+    owns contact-info,
+    plays supplier-sourcing:provider;
+
+# =================
+# RELATIONS
+# =================
+
+# Dining relation - connects guests to restaurants for meals
+dining sub relation,
+    relates guest,
+    relates venue,
+    owns dining-date,
+    owns party-size,
+    owns occasion-type,
+    owns satisfaction-rating,
+    owns spending-amount,
+    owns duration,
+    owns table-number,
+    owns special-requests;
+
+# Preference relation - user preferences for dishes/cuisines
+preference sub relation,
+    relates holder,
+    relates subject,
+    owns preference-strength,
+    owns preference-type,
+    owns created-at,
+    owns frequency-ordered;
+
+# Recommendation relation - AI-generated suggestions
+recommendation sub relation,
+    relates recipient,
+    relates item,
+    owns confidence-score,
+    owns reason,
+    owns recommendation-type,
+    owns model-version,
+    owns created-at,
+    owns accepted,
+    owns feedback-rating;
+
+# Employment relation - staff working at restaurants
+employment sub relation,
+    relates employee,
+    relates employer,
+    owns position,
+    owns start-date,
+    owns end-date,
+    owns salary-range,
+    owns work-schedule,
+    owns responsibilities;
+
+# Menu offering relation - restaurants offering dishes
+menu-offering sub relation,
+    relates provider,
+    relates item,
+    owns menu-section,
+    owns availability-schedule,
+    owns seasonal-availability,
+    owns special-price,
+    owns popularity-score;
+
+# Review relation - user reviews of restaurants/dishes
+review sub relation,
+    relates author,
+    relates subject,
+    owns rating,
+    owns comment,
+    owns review-date,
+    owns verified-visit,
+    owns helpful-votes,
+    owns language;
+
+# Reservation relation - booking tables at restaurants
+reservation sub relation,
+    relates booker,
+    relates host,
+    owns reservation-date,
+    owns reservation-time,
+    owns party-size,
+    owns special-requests,
+    owns status,
+    owns confirmation-code,
+    owns cancellation-policy;
+
+# Payment relation - payment transactions
+payment sub relation,
+    relates payer,
+    relates recipient,
+    owns amount,
+    owns currency,
+    owns payment-method,
+    owns transaction-date,
+    owns status,
+    owns tip-amount,
+    owns swiss-payment-provider;
+
+# Preparation relation - chefs preparing dishes
+preparation sub relation,
+    relates preparer,
+    relates result,
+    owns preparation-date,
+    owns quality-rating,
+    owns innovation-score,
+    owns time-taken;
+
+# Friendship relation - social connections between users
+friendship sub relation,
+    relates friend,
+    owns friendship-date,
+    owns connection-strength;
+
+# Follow relation - user following another user
+follow sub relation,
+    relates follower,
+    relates followed,
+    owns follow-date;
+
+# Mentorship relation - chef training relationships
+mentorship sub relation,
+    relates mentor,
+    relates apprentice,
+    owns start-date,
+    owns end-date,
+    owns skill-focus;
+
+# Ingredient composition relation - dishes made from ingredients
+ingredient-composition sub relation,
+    relates whole,
+    relates component,
+    owns quantity,
+    owns unit,
+    owns preparation-method,
+    owns importance-level;
+
+# Supplier sourcing relation - suppliers providing ingredients
+supplier-sourcing sub relation,
+    relates provider,
+    relates product,
+    owns supply-date,
+    owns quality-grade,
+    owns price-per-unit,
+    owns organic-certified;
+
+# Location proximity relation - spatial relationships
+location-proximity sub relation,
+    relates location,
+    owns distance-km,
+    owns travel-time,
+    owns transport-method;
+
+# =================
+# ATTRIBUTES
+# =================
+
+# Identifiers
+person-id sub attribute, value string;
+restaurant-id sub attribute, value string;
+dish-id sub attribute, value string;
+ingredient-id sub attribute, value string;
+supplier-id sub attribute, value string;
+
+# Personal information
+email sub attribute, value string;
+phone-number sub attribute, value string;
+first-name sub attribute, value string;
+last-name sub attribute, value string;
+date-of-birth sub attribute, value datetime;
+nationality sub attribute, value string;
+
+# Swiss-specific language support
+preferred-language sub attribute, value string,
+    regex "^(de|fr|it|en|rm)$";
+
+# Dietary and preference attributes
+dietary-restrictions sub attribute, value string;
+allergens sub attribute, value string;
+taste-profile sub attribute, value string;
+dietary-tags sub attribute, value string;
+
+# Location attributes
+address sub attribute, value string;
+postal-code sub attribute, value string;
+city sub attribute, value string;
+canton sub attribute, value string,
+    regex "^(AG|AI|AR|BE|BL|BS|FR|GE|GL|GR|JU|LU|NE|NW|OW|SG|SH|SO|SZ|TG|TI|UR|VD|VS|ZG|ZH)$";
+country sub attribute, value string;
+
+# Restaurant specific
+name sub attribute, value string;
+description sub attribute, value string;
+cuisine-type sub attribute, value string;
+price-range sub attribute, value string,
+    regex "^(\$|\$\$|\$\$\$|\$\$\$\$)$";
+opening-hours sub attribute, value string;
+seating-capacity sub attribute, value long;
+features sub attribute, value string;
+
+# Swiss payment methods
+payment-methods sub attribute, value string;
+swiss-payment-provider sub attribute, value string,
+    regex "^(twint|postfinance|six|stripe|paypal)$";
+
+# POS system types common in Switzerland
+pos-system-type sub attribute, value string,
+    regex "^(lightspeed|ready2order|paymash|sides|other)$";
+
+# Ratings and scores
+sustainability-rating sub attribute, value double;
+michelin-stars sub attribute, value long;
+gault-millau-points sub attribute, value long;
+tripadvisor-rating sub attribute, value double;
+google-rating sub attribute, value double;
+loyalty-points sub attribute, value long;
+confidence-score sub attribute, value double;
+preference-strength sub attribute, value double;
+popularity-score sub attribute, value double;
+
+# Dish specific
+course-type sub attribute, value string,
+    regex "^(appetizer|soup|salad|main|dessert|beverage|amuse-bouche)$";
+preparation-time sub attribute, value long;
+cooking-method sub attribute, value string;
+difficulty-level sub attribute, value string,
+    regex "^(easy|medium|hard|expert)$";
+calories sub attribute, value long;
+ingredients sub attribute, value string;
+seasonality sub attribute, value string;
+nutritional-info sub attribute, value string;
+availability-status sub attribute, value string,
+    regex "^(available|unavailable|seasonal|limited)$";
+chef-signature sub attribute, value boolean;
+
+# Chef specific
+chef-license sub attribute, value string;
+specialization sub attribute, value string;
+experience-years sub attribute, value long;
+culinary-awards sub attribute, value string;
+signature-techniques sub attribute, value string;
+training-background sub attribute, value string;
+
+# Ingredient specific
+category sub attribute, value string;
+origin sub attribute, value string;
+season sub attribute, value string;
+allergen-type sub attribute, value string;
+nutritional-value sub attribute, value string;
+sustainability-score sub attribute, value double;
+local-availability sub attribute, value boolean;
+swiss-origin sub attribute, value boolean;
+
+# Supplier specific
+type sub attribute, value string;
+region sub attribute, value string;
+sustainability-certification sub attribute, value boolean;
+organic-certified sub attribute, value boolean;
+swiss-certified sub attribute, value boolean;
+contact-info sub attribute, value string;
+
+# Relation specific attributes
+dining-date sub attribute, value datetime;
+party-size sub attribute, value long;
+occasion-type sub attribute, value string;
+satisfaction-rating sub attribute, value double;
+spending-amount sub attribute, value double;
+duration sub attribute, value long;
+table-number sub attribute, value string;
+special-requests sub attribute, value string;
+
+preference-type sub attribute, value string,
+    regex "^(cuisine|dish|ingredient|dietary|price|ambiance|service)$";
+frequency-ordered sub attribute, value long;
+
+reason sub attribute, value string;
+recommendation-type sub attribute, value string,
+    regex "^(dish|restaurant|wine-pairing|dietary-alternative)$";
+model-version sub attribute, value string;
+accepted sub attribute, value boolean;
+feedback-rating sub attribute, value double;
+
+position sub attribute, value string;
+start-date sub attribute, value datetime;
+end-date sub attribute, value datetime;
+salary-range sub attribute, value string;
+work-schedule sub attribute, value string;
+responsibilities sub attribute, value string;
+
+menu-section sub attribute, value string;
+availability-schedule sub attribute, value string;
+seasonal-availability sub attribute, value boolean;
+special-price sub attribute, value double;
+
+rating sub attribute, value double;
+comment sub attribute, value string;
+review-date sub attribute, value datetime;
+verified-visit sub attribute, value boolean;
+helpful-votes sub attribute, value long;
+language sub attribute, value string;
+
+reservation-date sub attribute, value datetime;
+reservation-time sub attribute, value datetime;
+status sub attribute, value string,
+    regex "^(confirmed|pending|cancelled|completed|no-show)$";
+confirmation-code sub attribute, value string;
+cancellation-policy sub attribute, value string;
+
+amount sub attribute, value double;
+currency sub attribute, value string,
+    regex "^(CHF|EUR|USD)$";
+payment-method sub attribute, value string;
+transaction-date sub attribute, value datetime;
+tip-amount sub attribute, value double;
+
+preparation-date sub attribute, value datetime;
+quality-rating sub attribute, value double;
+innovation-score sub attribute, value double;
+time-taken sub attribute, value long;
+
+friendship-date sub attribute, value datetime;
+connection-strength sub attribute, value double;
+follow-date sub attribute, value datetime;
+skill-focus sub attribute, value string;
+
+quantity sub attribute, value double;
+unit sub attribute, value string;
+preparation-method sub attribute, value string;
+importance-level sub attribute, value string,
+    regex "^(primary|secondary|garnish|seasoning)$";
+
+supply-date sub attribute, value datetime;
+quality-grade sub attribute, value string,
+    regex "^(A|B|C|premium|standard|economy)$";
+price-per-unit sub attribute, value double;
+
+distance-km sub attribute, value double;
+travel-time sub attribute, value long;
+transport-method sub attribute, value string;
+
+privacy-settings sub attribute, value string;
+website sub attribute, value string;
+created-at sub attribute, value datetime;
+updated-at sub attribute, value datetime;
+
+# =================
+# TYPEDB 3.x FUNCTIONS
+# =================
+
+# Function to calculate personalized recommendation score
+fun recommendation-score($person: person, $dish: dish) -> double:
+    let $dining-history = (match $person isa person; $r (guest: $person, venue: $restaurant) isa dining; $restaurant isa restaurant; get $r;);
+    let $preferences = (match $person isa person; $p (holder: $person, subject: $pref-dish) isa preference; $pref-dish isa dish; get $p;);
+    let $cuisine-match = (match $dish has cuisine-type $cuisine; $person isa person; $p (holder: $person, subject: $pref-dish) isa preference; $pref-dish has cuisine-type $cuisine; get $p;);
+    let $dietary-compatible = (match $person has dietary-restrictions $diet; $dish has dietary-tags $tags; get;);
+
+    # Base score calculation
+    let $base-score = 0.5;
+    let $cuisine-bonus = if ($cuisine-match.count() > 0) then 0.3 else 0.0;
+    let $preference-bonus = $preferences.count() * 0.1;
+    let $dietary-penalty = if ($dietary-compatible.count() > 0) then -0.2 else 0.0;
+
+    return $base-score + $cuisine-bonus + $preference-bonus + $dietary-penalty;
+
+# Function to find restaurants within distance
+fun nearby-restaurants($user-location: string, $max-distance: double) -> set<restaurant>:
+    match
+        $r isa restaurant, has city $city;
+        $proximity (location: $r) isa location-proximity, has distance-km $dist;
+        $dist <= $max-distance;
+    get $r;
+
+# Function to check allergen compatibility
+fun allergen-safe($person: person, $dish: dish) -> boolean:
+    let $person-allergens = (match $person has allergens $allergen; get $allergen;);
+    let $dish-allergens = (match $dish has allergens $allergen; get $allergen;);
+    let $conflicts = (for $pa in $person-allergens: for $da in $dish-allergens: if ($pa == $da) then $pa else none;);
+
+    return $conflicts.count() == 0;
+
+# Function to calculate restaurant popularity
+fun restaurant-popularity($restaurant: restaurant) -> double:
+    let $reviews = (match $r (subject: $restaurant, author: $person) isa review, has rating $rating; get $rating;);
+    let $reservations = (match $res (host: $restaurant, booker: $person) isa reservation; get $res;);
+    let $avg-rating = $reviews.mean();
+    let $booking-frequency = $reservations.count() / 30.0;
+
+    return ($avg-rating * 0.7) + ($booking-frequency * 0.3);
+
+# Function to suggest wine pairings (Swiss wine focus)
+fun wine-pairing-suggestions($dish: dish) -> set<string>:
+    match
+        $dish has cuisine-type $cuisine,
+              has course-type $course;
+    if ($cuisine == "swiss" and $course == "main") then {
+        if ($dish has ingredients $ing and $ing contains "cheese") then ["Chasselas", "Petite Arvine"]
+        else if ($dish has ingredients $ing and $ing contains "meat") then ["Pinot Noir", "Humagne Rouge"]
+        else ["Chasselas", "Fendant"]
+    }
+    else if ($course == "dessert") then ["Malvoisie", "Petite Arvine Late Harvest"]
+    else ["Chasselas", "Johannisberg"];
+
+# Function to calculate chef expertise score
+fun chef-expertise-score($chef: chef, $dish: dish) -> double:
+    let $preparations = (match $p (preparer: $chef, result: $dish) isa preparation, has quality-rating $rating; get $rating;);
+    let $specialization-match = (match $chef has specialization $spec; $dish has cuisine-type $cuisine; get;);
+    let $experience = (match $chef has experience-years $years; get $years;);
+
+    let $avg-quality = if ($preparations.count() > 0) then $preparations.mean() else 0.5;
+    let $spec-bonus = if ($specialization-match.count() > 0) then 0.2 else 0.0;
+    let $exp-bonus = $experience / 100.0;
+
+    return $avg-quality + $spec-bonus + $exp-bonus;
+
+# Function to find seasonal recommendations
+fun seasonal-dishes($season: string, $canton: string) -> set<dish>:
+    match
+        $d isa dish, has seasonality $season-info;
+        $season-info contains $season;
+        $r isa restaurant, has canton $canton;
+        $mo (provider: $r, item: $d) isa menu-offering;
+    get $d;
+
+# Function to calculate sustainability score
+fun sustainability-score($restaurant: restaurant) -> double:
+    let $local-ingredients = (match
+        $r isa restaurant; $r == $restaurant;
+        $mo (provider: $r, item: $dish) isa menu-offering;
+        $ic (whole: $dish, component: $ingredient) isa ingredient-composition;
+        $ingredient has swiss-origin true;
+        get $ingredient;);
+
+    let $sustainable-suppliers = (match
+        $r isa restaurant; $r == $restaurant;
+        $mo (provider: $r, item: $dish) isa menu-offering;
+        $ic (whole: $dish, component: $ingredient) isa ingredient-composition;
+        $ss (product: $ingredient, provider: $supplier) isa supplier-sourcing;
+        $supplier has sustainability-certification true;
+        get $supplier;);
+
+    let $total-ingredients = (match
+        $r isa restaurant; $r == $restaurant;
+        $mo (provider: $r, item: $dish) isa menu-offering;
+        $ic (whole: $dish, component: $ingredient) isa ingredient-composition;
+        get $ingredient;);
+
+    let $local-ratio = $local-ingredients.count() / $total-ingredients.count();
+    let $sustainable-ratio = $sustainable-suppliers.count() / $total-ingredients.count();
+
+    return ($local-ratio * 0.6) + ($sustainable-ratio * 0.4);
+
+# Function to find dietary-compatible dishes
+fun dietary-compatible-dishes($person: person) -> set<dish>:
+    let $restrictions = (match $person has dietary-restrictions $restriction; get $restriction;);
+    let $allergens = (match $person has allergens $allergen; get $allergen;);
+
+    match
+        $d isa dish;
+        not {
+            $d has allergens $dish-allergen;
+            $person has allergens $person-allergen;
+            $dish-allergen == $person-allergen;
+        };
+        not {
+            $d has dietary-tags $tag;
+            $person has dietary-restrictions $restriction;
+            $tag conflicts-with $restriction;
+        };
+    get $d;
+
+# Function to calculate peak dining times
+fun peak-dining-times($restaurant: restaurant, $date: datetime) -> set<datetime>:
+    match
+        $d (venue: $restaurant, guest: $person) isa dining, has dining-date $dining-date;
+        $dining-date > $date - duration("P7D");
+        $dining-date < $date + duration("P1D");
+    get $dining-date;

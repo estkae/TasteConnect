@@ -1,0 +1,119 @@
+version: '3.8'
+
+services:
+  lfm2-vl:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lfm2-vl-service
+    restart: unless-stopped
+    ports:
+      - "8001:8001"  # API port
+    environment:
+      # API Configuration
+      LFM2VL_APP_NAME: "LFM2-VL Food Recognition Service"
+      LFM2VL_DEBUG: "false"
+      LFM2VL_WORKERS: "1"
+
+      # Model Configuration (CPU for Windows)
+      LFM2VL_MODEL_NAME: "google/vit-base-patch16-224"
+      LFM2VL_CONFIDENCE_THRESHOLD: "0.75"
+      LFM2VL_DEVICE: "cpu"
+
+      # TypeDB Configuration
+      LFM2VL_TYPEDB_SERVER: "typedb:1729"
+      LFM2VL_TYPEDB_DATABASE: "tasteconnect"
+
+      # Redis Cache
+      LFM2VL_REDIS_URL: "redis://redis:6379"
+
+      # Swiss Settings
+      LFM2VL_DEFAULT_LANGUAGE: "de"
+      LFM2VL_SWISS_FOOD_DB_ENABLED: "true"
+
+      # Security
+      LFM2VL_API_KEY: ""
+      LFM2VL_CORS_ORIGINS: '["*"]'
+
+    volumes:
+      - C:\DockerVol\lfm2vl\models:/app/models
+      - C:\DockerVol\lfm2vl\logs:/app/logs
+      - C:\DockerVol\lfm2vl\cache:/app/cache
+    networks:
+      - tasteconnect-network
+    depends_on:
+      - redis
+      - typedb
+
+  # TypeDB Server
+  typedb:
+    image: typedb/typedb:latest
+    container_name: tasteconnect-typedb
+    restart: unless-stopped
+    ports:
+      - "1729:1729"  # TypeDB gRPC Server
+      - "8000:8000"  # TypeDB HTTP API (required by TypeDB 3.x)
+    environment:
+      - JAVA_OPTS=-Xmx2G
+    volumes:
+      - C:\DockerVol\typedb\data:/opt/typedb/server/data
+      - C:\DockerVol\typedb\logs:/opt/typedb/server/logs
+      - ../../typedb-schemas:/schemas:ro
+    networks:
+      - tasteconnect-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis-cache
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - C:\DockerVol\redis\data:/data
+    networks:
+      - tasteconnect-network
+    command: ["redis-server", "--appendonly", "yes"]
+
+  # Prometheus for monitoring
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    restart: unless-stopped
+    ports:
+      - "9091:9090"
+    volumes:
+      - C:\DockerVol\prometheus\data:/prometheus
+    networks:
+      - tasteconnect-network
+    entrypoint:
+      - sh
+      - -c
+      - |
+        echo 'global:
+          scrape_interval: 15s
+        scrape_configs:
+          - job_name: "lfm2-vl"
+            static_configs:
+              - targets: ["lfm2-vl:9090"]' > /etc/prometheus/prometheus.yml &&
+        prometheus --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.path=/prometheus
+
+  # Grafana for visualization
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    restart: unless-stopped
+    ports:
+      - "3002:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: "admin"
+      GF_INSTALL_PLUGINS: "redis-datasource"
+    volumes:
+      - C:\DockerVol\grafana\data:/var/lib/grafana
+    networks:
+      - tasteconnect-network
+    depends_on:
+      - prometheus
+
+networks:
+  tasteconnect-network:
+    driver: bridge

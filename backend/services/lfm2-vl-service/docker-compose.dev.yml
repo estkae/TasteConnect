@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  lfm2-vl:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lfm2-vl-service
+    restart: unless-stopped
+    ports:
+      - "8001:8001"  # API port
+    environment:
+      # API Configuration
+      LFM2VL_APP_NAME: "LFM2-VL Food Recognition Service"
+      LFM2VL_DEBUG: "true"
+      LFM2VL_WORKERS: "1"
+
+      # Model Configuration (CPU only for development)
+      LFM2VL_MODEL_NAME: "google/vit-base-patch16-224"
+      LFM2VL_CONFIDENCE_THRESHOLD: "0.75"
+      LFM2VL_DEVICE: "cpu"
+
+      # Swiss Settings
+      LFM2VL_DEFAULT_LANGUAGE: "de"
+      LFM2VL_SWISS_FOOD_DB_ENABLED: "true"
+
+      # Security (relaxed for development)
+      LFM2VL_CORS_ORIGINS: '["*"]'
+
+    volumes:
+      - ./logs:/app/logs
+      - ./cache:/app/cache
+    networks:
+      - lfm2vl-network
+
+networks:
+  lfm2vl-network:
+    driver: bridge

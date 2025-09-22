@@ -1,0 +1,315 @@
+# TasteConnect TypeDB Schema
+# Knowledge graph schema for the TasteConnect ecosystem
+
+define
+
+# ============================================================================
+# ENTITIES
+# ============================================================================
+
+# Person entity - base for guests, chefs, staff
+person sub entity,
+    owns name,
+    owns email,
+    owns phone,
+    owns date-of-birth,
+    owns language-preference,
+    plays dining::guest,
+    plays preference::owner,
+    plays employment::employee,
+    plays feedback::author;
+
+# Guest - extends person with guest-specific attributes
+guest sub person,
+    owns dietary-restriction,
+    owns allergen,
+    owns spice-tolerance,
+    owns budget-preference,
+    plays recommendation::recipient;
+
+# Chef - extends person with culinary expertise
+chef sub person,
+    owns specialization,
+    owns experience-years,
+    owns culinary-training,
+    plays creation::creator,
+    plays employment::chef;
+
+# Restaurant entity
+restaurant sub entity,
+    owns name,
+    owns address,
+    owns city,
+    owns postal-code,
+    owns country,
+    owns phone,
+    owns email,
+    owns website,
+    owns cuisine-type,
+    owns price-range,
+    owns seating-capacity,
+    owns opening-hours,
+    owns michelin-stars,
+    plays dining::venue,
+    plays employment::employer,
+    plays menu-offering::restaurant;
+
+# Dish entity
+dish sub entity,
+    owns name,
+    owns description,
+    owns price,
+    owns preparation-time,
+    owns calories,
+    owns allergen-info,
+    owns dietary-tags,
+    owns spice-level,
+    owns seasonal-availability,
+    plays menu-offering::dish,
+    plays creation::creation,
+    plays ordering::item,
+    plays preference::preferred-item,
+    plays recommendation::item,
+    plays contains::dish;
+
+# Ingredient entity
+ingredient sub entity,
+    owns name,
+    owns category,
+    owns allergen-type,
+    owns nutritional-value,
+    owns origin-country,
+    owns seasonal-months,
+    plays contains::ingredient,
+    plays preference::preferred-item;
+
+# Table entity
+table sub entity,
+    owns table-number,
+    owns seating-capacity,
+    owns table-type,
+    owns accessibility,
+    plays reservation::table;
+
+# ============================================================================
+# RELATIONS
+# ============================================================================
+
+# Dining relation - guest visits restaurant
+dining sub relation,
+    relates guest,
+    relates venue,
+    owns visit-date,
+    owns visit-time,
+    owns party-size,
+    owns occasion,
+    owns overall-rating,
+    owns service-rating,
+    owns food-rating,
+    owns ambiance-rating,
+    owns total-spent;
+
+# Preference relation - person preferences for dishes/ingredients
+preference sub relation,
+    relates owner,
+    relates preferred-item,
+    owns preference-strength,  # 1-10 scale
+    owns preference-context,   # "breakfast", "dinner", "special occasion"
+    owns created-date,
+    owns last-updated;
+
+# Recommendation relation - AI recommendations for guests
+recommendation sub relation,
+    relates recipient,
+    relates item,
+    owns confidence-score,     # 0-1 confidence
+    owns reasoning,           # AI explanation
+    owns recommendation-date,
+    owns context,            # "lunch", "dinner", "date night"
+    owns accepted,           # boolean - did guest order it?
+    owns guest-rating;       # if ordered, how did they rate it?
+
+# Employment relation - chef/staff works at restaurant
+employment sub relation,
+    relates employee,
+    relates employer,
+    relates chef,
+    owns position,
+    owns start-date,
+    owns end-date,
+    owns salary;
+
+# Creation relation - chef creates dish
+creation sub relation,
+    relates creator,
+    relates creation,
+    owns creation-date,
+    owns inspiration,
+    owns signature-dish;       # boolean
+
+# Menu offering relation - restaurant offers dish
+menu-offering sub relation,
+    relates restaurant,
+    relates dish,
+    owns menu-section,         # "appetizer", "main", "dessert"
+    owns availability-status,  # "available", "seasonal", "discontinued"
+    owns daily-special,        # boolean
+    owns date-added,
+    owns date-removed;
+
+# Contains relation - dish contains ingredients
+contains sub relation,
+    relates dish,
+    relates ingredient,
+    owns quantity,
+    owns unit,                 # "grams", "pieces", "cups"
+    owns preparation-method;   # "diced", "grilled", "raw"
+
+# Reservation relation - guest reserves table
+reservation sub relation,
+    relates guest,
+    relates venue,
+    relates table,
+    owns reservation-date,
+    owns reservation-time,
+    owns party-size,
+    owns special-requests,
+    owns status,              # "confirmed", "cancelled", "completed"
+    owns created-date,
+    owns confirmation-code;
+
+# Ordering relation - guest orders dish during dining
+ordering sub relation,
+    relates guest,
+    relates item,
+    relates venue,
+    owns order-time,
+    owns quantity,
+    owns special-instructions,
+    owns item-rating,         # guest rating for this specific dish
+    owns preparation-time-actual;
+
+# Feedback relation - guest provides feedback
+feedback sub relation,
+    relates author,
+    relates venue,
+    owns feedback-text,
+    owns feedback-date,
+    owns feedback-type,       # "compliment", "complaint", "suggestion"
+    owns response-text,       # restaurant response
+    owns response-date;
+
+# ============================================================================
+# ATTRIBUTES
+# ============================================================================
+
+# Person attributes
+name sub attribute, value string;
+email sub attribute, value string;
+phone sub attribute, value string;
+date-of-birth sub attribute, value datetime;
+language-preference sub attribute, value string;
+
+# Guest specific attributes
+dietary-restriction sub attribute, value string;  # "vegetarian", "vegan", "kosher"
+allergen sub attribute, value string;             # "nuts", "gluten", "dairy"
+spice-tolerance sub attribute, value long;        # 1-10 scale
+budget-preference sub attribute, value string;    # "budget", "mid-range", "luxury"
+
+# Chef attributes
+specialization sub attribute, value string;       # "italian", "molecular", "pastry"
+experience-years sub attribute, value long;
+culinary-training sub attribute, value string;
+
+# Restaurant attributes
+address sub attribute, value string;
+city sub attribute, value string;
+postal-code sub attribute, value string;
+country sub attribute, value string;
+website sub attribute, value string;
+cuisine-type sub attribute, value string;         # "italian", "swiss", "asian"
+price-range sub attribute, value string;          # "$", "$$", "$$$", "$$$$"
+seating-capacity sub attribute, value long;
+opening-hours sub attribute, value string;
+michelin-stars sub attribute, value long;
+
+# Dish attributes
+description sub attribute, value string;
+price sub attribute, value double;
+preparation-time sub attribute, value long;       # minutes
+calories sub attribute, value long;
+allergen-info sub attribute, value string;
+dietary-tags sub attribute, value string;         # "vegan", "gluten-free", "keto"
+spice-level sub attribute, value long;            # 1-10 scale
+seasonal-availability sub attribute, value string;
+
+# Ingredient attributes
+category sub attribute, value string;             # "protein", "vegetable", "spice"
+allergen-type sub attribute, value string;
+nutritional-value sub attribute, value string;    # JSON string with nutrition facts
+origin-country sub attribute, value string;
+seasonal-months sub attribute, value string;      # "jan,feb,mar" or "winter"
+
+# Table attributes
+table-number sub attribute, value string;
+table-type sub attribute, value string;           # "booth", "table", "bar", "private"
+accessibility sub attribute, value boolean;
+
+# Relation attributes
+visit-date sub attribute, value datetime;
+visit-time sub attribute, value datetime;
+party-size sub attribute, value long;
+occasion sub attribute, value string;             # "date", "business", "celebration"
+overall-rating sub attribute, value double;       # 1-5 scale
+service-rating sub attribute, value double;
+food-rating sub attribute, value double;
+ambiance-rating sub attribute, value double;
+total-spent sub attribute, value double;
+
+preference-strength sub attribute, value long;    # 1-10 scale
+preference-context sub attribute, value string;
+created-date sub attribute, value datetime;
+last-updated sub attribute, value datetime;
+
+confidence-score sub attribute, value double;     # 0-1 scale
+reasoning sub attribute, value string;
+recommendation-date sub attribute, value datetime;
+context sub attribute, value string;
+accepted sub attribute, value boolean;
+guest-rating sub attribute, value double;
+
+position sub attribute, value string;
+start-date sub attribute, value datetime;
+end-date sub attribute, value datetime;
+salary sub attribute, value double;
+
+creation-date sub attribute, value datetime;
+inspiration sub attribute, value string;
+signature-dish sub attribute, value boolean;
+
+menu-section sub attribute, value string;
+availability-status sub attribute, value string;
+daily-special sub attribute, value boolean;
+date-added sub attribute, value datetime;
+date-removed sub attribute, value datetime;
+
+quantity sub attribute, value double;
+unit sub attribute, value string;
+preparation-method sub attribute, value string;
+
+reservation-date sub attribute, value datetime;
+reservation-time sub attribute, value datetime;
+special-requests sub attribute, value string;
+status sub attribute, value string;
+confirmation-code sub attribute, value string;
+
+order-time sub attribute, value datetime;
+special-instructions sub attribute, value string;
+item-rating sub attribute, value double;
+preparation-time-actual sub attribute, value long;
+
+feedback-text sub attribute, value string;
+feedback-date sub attribute, value datetime;
+feedback-type sub attribute, value string;
+response-text sub attribute, value string;
+response-date sub attribute, value datetime;

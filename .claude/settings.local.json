@@ -3,7 +3,20 @@
     "allow": [
       "Read(//c/Users/kae/OneDrive - AALS Software AG/locara/source/repos/TasteConnect/**)",
       "Bash(find:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git remote add:*)",
+      "Bash(git push:*)",
+      "Bash(flutter create:*)",
+      "Read(//c/Users/kae/ODAALS/locara/source/repos/TasteConnect/backend/typedb-schemas/**)",
+      "Bash(docker-compose:*)",
+      "Bash(curl:*)",
+      "Bash(docker ps:*)",
+      "Bash(python:*)",
+      "Bash(docker stop:*)",
+      "Bash(docker rm:*)",
+      "Bash(docker network rm:*)",
+      "Bash(timeout 10 curl -s http://localhost:8001/health)"
     ],
     "deny": [],
     "ask": []
